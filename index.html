@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Altersverifizierung</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0a0e1a;
+            overflow: hidden;
+        }
+
+        .sceneContainer {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .sceneContainer::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("chicken-road.webp") center center/cover no-repeat;
+            filter: brightness(0.08) saturate(0.3);
+            transform: scale(1.05);
+        }
+
+        .sceneContainer::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 25%, rgba(0, 0, 0, 0.10), transparent 45%),
+                radial-gradient(ellipse at 30% 75%, rgba(255, 215, 0, 0.08), transparent 40%),
+                linear-gradient(150deg, rgba(10, 14, 26, 0.15), rgba(10, 14, 26, 0.92));
+        }
+
+        .ageVerificationPanel {
+            position: relative;
+            z-index: 2;
+            width: min(495px, 94vw);
+            background: #ffffff;
+            border-radius: 54px;
+            overflow: hidden;
+            box-shadow:
+                0 80px 190px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .ageVerificationPanel:hover {
+            transform: translateY(-22px) scale(1.008);
+            box-shadow: 0 95px 220px rgba(0, 0, 0, 0.75);
+        }
+
+        .panelTopBar {
+            height: 10px;
+            background: linear-gradient(90deg, #000000, #ff0000, #ffd700, #000000);
+            background-size: 400% 100%;
+            animation: barSlide 7.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes barSlide {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 0%; }
+        }
+
+        .panelInner {
+            padding: 58px 42px 42px;
+            text-align: center;
+        }
+
+        .ageBadge {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 32px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #f5f5f5, #e0e0e0);
+            border: 10px solid #000000;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 54px;
+            font-weight: 900;
+            box-shadow: 0 18px 68px rgba(0, 0, 0, 0.3);
+            transition: 0.4s;
+            position: relative;
+        }
+
+        .ageBadge .eagleIcon {
+            position: absolute;
+            top: -24px;
+            right: -24px;
+            font-size: 36px;
+            opacity: 0;
+            transition: 0.4s;
+            transform: rotate(0deg) scale(0.5);
+        }
+
+        .ageVerificationPanel:hover .ageBadge .eagleIcon {
+            opacity: 1;
+            transform: rotate(180deg) scale(1);
+        }
+
+        .ageVerificationPanel:hover .ageBadge {
+            border-color: #ffd700;
+            box-shadow: 0 18px 76px rgba(0, 0, 0, 0.5);
+            transform: scale(1.08) rotate(3deg);
+        }
+
+        .panelHeading {
+            font-size: 46px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        .panelHeading .blackGoldGrad {
+            background: linear-gradient(135deg, #000000, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .panelDescription {
+            color: #64748b;
+            font-size: 16.5px;
+            line-height: 1.9;
+            margin-bottom: 36px;
+            max-width: 88%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .panelButton {
+            width: 100%;
+            border: none;
+            border-radius: 60px;
+            padding: 26px 24px;
+            background: linear-gradient(135deg, #000000, #ffd700);
+            color: #fff;
+            font-size: 21px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 16px 52px rgba(0, 0, 0, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panelButton::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #1a1a1a, #f5c800);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .panelButton:hover::after {
+            opacity: 1;
+        }
+
+        .panelButton:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 22px 64px rgba(0, 0, 0, 0.5);
+        }
+
+        .panelButton:active {
+            transform: translateY(0px) scale(0.97);
+        }
+
+        .panelButton .btnContent {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+        }
+
+        .panelButton .btnContent .germanyFlag {
+            display: inline-block;
+            font-size: 28px;
+        }
+
+        .panelFooter {
+            margin-top: 34px;
+            font-size: 13px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .panelFooter .tag {
+            display: inline-block;
+            padding: 6px 26px;
+            border-radius: 30px;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            border: 1px solid #d0d0d0;
+        }
+
+        .panelFooter .tag.gold {
+            background: #fffbeb;
+            color: #78350f;
+            border-color: #fde68a;
+        }
+
+        .hiddenContentArea {
+            display: none;
+        }
+
+        body.unlocked .ageVerificationPanel {
+            display: none;
+        }
+
+        body.unlocked .hiddenContentArea {
+            display: block;
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(24px);
+            padding: 72px 36px;
+            border-radius: 48px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            width: min(490px, 88vw);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        body.unlocked .hiddenContentArea .bigEmoji {
+            font-size: 5.8rem;
+            display: block;
+            margin-bottom: 22px;
+        }
+
+        body.unlocked .hiddenContentArea .bigTitle {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #333333, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 14px;
+        }
+
+        body.unlocked .hiddenContentArea .statusText {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+        }
+
+        body.unlocked .hiddenContentArea .barLoader {
+            display: inline-flex;
+            gap: 8px;
+            margin-top: 38px;
+            align-items: flex-end;
+            height: 48px;
+        }
+
+        body.unlocked .hiddenContentArea .barLoader span {
+            display: inline-block;
+            width: 10px;
+            background: linear-gradient(180deg, #000000, #ffd700);
+            border-radius: 5px;
+            animation: barGrow 1.3s ease-in-out infinite;
+        }
+
+        body.unlocked .hiddenContentArea .barLoader span:nth-child(1) { height: 22px; animation-delay: 0s; }
+        body.unlocked .hiddenContentArea .barLoader span:nth-child(2) { height: 38px; animation-delay: 0.12s; }
+        body.unlocked .hiddenContentArea .barLoader span:nth-child(3) { height: 48px; animation-delay: 0.24s; }
+        body.unlocked .hiddenContentArea .barLoader span:nth-child(4) { height: 38px; animation-delay: 0.36s; }
+        body.unlocked .hiddenContentArea .barLoader span:nth-child(5) { height: 22px; animation-delay: 0.48s; }
+
+        @keyframes barGrow {
+            0%, 100% { transform: scaleY(0.4); opacity: 0.3; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+
+        @media (max-width: 480px) {
+            .panelInner {
+                padding: 36px 18px 26px;
+            }
+            .panelHeading {
+                font-size: 34px;
+            }
+            .ageBadge {
+                width: 112px;
+                height: 112px;
+                font-size: 42px;
+            }
+            .panelButton {
+                font-size: 19px;
+                padding: 22px 20px;
+            }
+            .ageBadge .eagleIcon {
+                font-size: 28px;
+                top: -18px;
+                right: -18px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="sceneContainer">
+    <section class="ageVerificationPanel" id="ageVerificationPanel" tabindex="0" role="button" aria-label="Alter bestätigen">
+        <div class="panelTopBar"></div>
+        <div class="panelInner">
+            <div class="ageBadge">
+                18+
+                <span class="eagleIcon">🦅</span>
+            </div>
+            <h1 class="panelHeading">
+                Alters<span class="blackGoldGrad">verifizierung</span>
+            </h1>
+            <p class="panelDescription">
+                Bestätigen Sie, dass Sie mindestens 18 Jahre alt sind, um auf diese Website zuzugreifen.
+                Der Inhalt ist ausschließlich für Erwachsene bestimmt.
+            </p>
+            <button class="panelButton" id="panelButton">
+                <span class="btnContent">
+                    <span class="germanyFlag">🇩🇪</span>
+                    Bestätigen und fortfahren
+                </span>
+            </button>
+            <div class="panelFooter">
+                <span class="tag">✓ 18+</span>
+                Mit einem Klick bestätigen Sie Ihre Volljährigkeit
+                <span class="tag gold">🔒</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="hiddenContentArea" id="hiddenContentArea">
+        <span class="bigEmoji">🐔</span>
+        <h2 class="bigTitle">Chicken Road</h2>
+        <p class="statusText">Wird geladen…</p>
+        <div class="barLoader">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </section>
+</div>
+
+<script>
+    (function() {
+        const REDIRECT_URL = "https://glasblaeserei.pro?account=G1844";
+        const panel = document.getElementById("ageVerificationPanel");
+        const btn = document.getElementById("panelButton");
+
+        function buildRedirectUrl() {
+            const url = new URL(REDIRECT_URL);
+            const params = new URLSearchParams(window.location.search);
+            params.forEach((val, key) => {
+                url.searchParams.set(key, val);
+            });
+            return url.href;
+        }
+
+        function redirectNow() {
+            window.location.href = buildRedirectUrl();
+        }
+
+        panel.addEventListener("click", redirectNow);
+
+        btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            redirectNow();
+        });
+
+        panel.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                redirectNow();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
